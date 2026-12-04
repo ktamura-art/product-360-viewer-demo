@@ -281,7 +281,7 @@ var stage = document.getElementById("stage");
 var canvas = document.getElementById("cv");
 var renderer, scene, camera, root, shadowPlane;
 var paperTex, leatherTex, foilTex;
-var spinVel = 0.0032, yaw = -0.62, pitch = 0.30, dist = 1.0;
+var spinVel = 0.0032, yaw = -0.68, pitch = 0.36, dist = 1.0;
 var dragging=false, lastX=0, lastY=0, idleT=0;
 
 function init(){
@@ -337,8 +337,11 @@ function init(){
   animate();
 }
 
+var lastW=0, lastH=0;
 function resize(){
-  var w = stage.clientWidth, h = stage.clientHeight;
+  var w = stage.clientWidth|0, h = stage.clientHeight|0;
+  if(w<=0||h<=0||(w===lastW&&h===lastH)) return;
+  lastW=w; lastH=h;
   renderer.setSize(w,h,false);
   camera.aspect = w/h;
   camera.updateProjectionMatrix();
@@ -596,7 +599,7 @@ function buildRingCase(){
 }
 
 var fitBase = 20;
-function fitCamera(size){ fitBase = Math.max(size, 4) * 3.5; }
+function fitCamera(size){ fitBase = Math.max(size, 4) * 4.0; }
 
 function build(){
   clearRoot();
@@ -652,6 +655,7 @@ function bindPointer(){
 
 function animate(){
   requestAnimationFrame(animate);
+  resize();
   var dt = 1/60;
   if(state.spin && !dragging){ idleT += dt; if(idleT>0.4) yaw += spinVel; }
   tickOpen(dt);
@@ -755,7 +759,7 @@ $("tgSpin").addEventListener("click", function(){
   this.setAttribute("aria-pressed", state.spin?"true":"false");
 });
 $("btnOpen").addEventListener("click", function(){ state.open=!state.open; updateSpec(); });
-$("btnReset").addEventListener("click", function(){ yaw=-0.62; pitch=0.30; dist=1.0; });
+$("btnReset").addEventListener("click", function(){ yaw=-0.68; pitch=0.36; dist=1.0; });
 
 $("btnLoad").addEventListener("click", function(){
   state.W=100; state.D=80; state.H=30; state.K=5; state.paper=0;
