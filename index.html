@@ -82,7 +82,7 @@
 
   /* ---- viewer ---- */
   .stage{
-    background:linear-gradient(180deg,#fbfcfe 0%,#e9edf4 70%,#dfe4ed 100%);
+    background:linear-gradient(180deg,#f7f9fc 0%,#dfe5ef 62%,#c9d2e0 100%);
     border:1px solid var(--border);border-radius:10px;position:relative;overflow:hidden;
     min-height:560px;
   }
@@ -281,7 +281,7 @@ var stage = document.getElementById("stage");
 var canvas = document.getElementById("cv");
 var renderer, scene, camera, root, shadowPlane;
 var paperTex, leatherTex, foilTex;
-var spinVel = 0.0032, yaw = -0.5, pitch = 0.42, dist = 1.0;
+var spinVel = 0.0032, yaw = -0.62, pitch = 0.30, dist = 1.0;
 var dragging=false, lastX=0, lastY=0, idleT=0;
 
 function init(){
@@ -302,14 +302,15 @@ function init(){
   scene.add(hemi);
 
   var key = new THREE.DirectionalLight(0xffffff, 0.95);
-  key.position.set(26, 42, 30);
+  key.position.set(16, 26, 19);
   key.castShadow = true;
   key.shadow.mapSize.set(2048,2048);
-  var d = 60;
+  var d = 16;
   key.shadow.camera.left=-d; key.shadow.camera.right=d;
   key.shadow.camera.top=d;   key.shadow.camera.bottom=-d;
-  key.shadow.camera.near=1;  key.shadow.camera.far=200;
-  key.shadow.bias = -0.0012;
+  key.shadow.camera.near=1;  key.shadow.camera.far=120;
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.02;
   scene.add(key);
 
   var fill = new THREE.DirectionalLight(0xffffff, 0.3);
@@ -319,7 +320,7 @@ function init(){
 
   shadowPlane = new THREE.Mesh(
     new THREE.PlaneGeometry(400,400),
-    new THREE.ShadowMaterial({opacity:0.17})
+    new THREE.ShadowMaterial({opacity:0.26})
   );
   shadowPlane.rotation.x = -Math.PI/2;
   shadowPlane.receiveShadow = true;
@@ -464,8 +465,8 @@ function buildHariBako(){
   // 身箱（外側）
   addBox(bodyGroup, W, H, D, paperMat()).position.y = H/2;
   // 内側（少し凹ませる）
-  var inner = addBox(bodyGroup, W-wall*2, H*0.92, D-wall*2, innerMat(), false);
-  inner.position.y = H/2 + H*0.09;
+  var inner = addBox(bodyGroup, W-wall*2, H*0.90, D-wall*2, innerMat(), false);
+  inner.position.y = H/2;
   root.add(bodyGroup);
 
   // フタ
@@ -473,6 +474,9 @@ function buildHariBako(){
   lidGroup = new THREE.Group();
   var lid = addBox(lidGroup, W+wall*2.2, lidH, D+wall*2.2, paperMat());
   lid.position.y = lidH/2;
+  var seam = addBox(lidGroup, W+wall*2.3, 0.035, D+wall*2.3,
+    new THREE.MeshStandardMaterial({color:0x6b6f78, roughness:0.95}), false);
+  seam.position.y = 0.018;
   var fp = buildFoilPlate(W, D, lidH);
   if(fp) lidGroup.add(fp);
   lidGroup.position.y = H - K;
@@ -592,7 +596,7 @@ function buildRingCase(){
 }
 
 var fitBase = 20;
-function fitCamera(size){ fitBase = Math.max(size, 4) * 2.45; }
+function fitCamera(size){ fitBase = Math.max(size, 4) * 3.5; }
 
 function build(){
   clearRoot();
@@ -751,7 +755,7 @@ $("tgSpin").addEventListener("click", function(){
   this.setAttribute("aria-pressed", state.spin?"true":"false");
 });
 $("btnOpen").addEventListener("click", function(){ state.open=!state.open; updateSpec(); });
-$("btnReset").addEventListener("click", function(){ yaw=-0.5; pitch=0.42; dist=1.0; });
+$("btnReset").addEventListener("click", function(){ yaw=-0.62; pitch=0.30; dist=1.0; });
 
 $("btnLoad").addEventListener("click", function(){
   state.W=100; state.D=80; state.H=30; state.K=5; state.paper=0;
