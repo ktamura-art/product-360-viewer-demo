@@ -262,14 +262,15 @@ var state = {
 };
 
 var PAPERS = [
-  {name:"タント ホワイト",  col:0xf3f1ec},
-  {name:"タント ネイビー",  col:0x27344d},
-  {name:"タント ボルドー",  col:0x6e2733},
-  {name:"タント グリーン",  col:0x2f4a3a},
-  {name:"クラフト",        col:0xb08b5e},
-  {name:"マット ブラック",  col:0x23242a},
-  {name:"シャンパン",      col:0xd8c7a6}
+  {name:"タント ホワイト",  ln:"オフホワイト",   col:0xf3f1ec},
+  {name:"タント ネイビー",  ln:"ネイビー",       col:0x27344d},
+  {name:"タント ボルドー",  ln:"ボルドー",       col:0x6e2733},
+  {name:"タント グリーン",  ln:"グリーン",       col:0x2f4a3a},
+  {name:"クラフト",        ln:"キャメル",       col:0xb08b5e},
+  {name:"マット ブラック",  ln:"ブラック",       col:0x23242a},
+  {name:"シャンパン",      ln:"ベージュ",       col:0xd8c7a6}
 ];
+var DEFAULT_SWATCH = {hari:0, sleeve:0, wallet:5, ring:0};
 var FOIL_COLORS = {
   gold:   {col:0xd9b14e, metal:1.0, rough:0.22},
   silver: {col:0xd3d7dd, metal:1.0, rough:0.18},
@@ -305,6 +306,7 @@ function init(){
   key.position.set(16, 26, 19);
   key.castShadow = true;
   key.shadow.mapSize.set(2048,2048);
+  key.shadow.radius = 5;
   var d = 16;
   key.shadow.camera.left=-d; key.shadow.camera.right=d;
   key.shadow.camera.top=d;   key.shadow.camera.bottom=-d;
@@ -320,7 +322,7 @@ function init(){
 
   shadowPlane = new THREE.Mesh(
     new THREE.PlaneGeometry(400,400),
-    new THREE.ShadowMaterial({opacity:0.26})
+    new THREE.ShadowMaterial({opacity:0.2})
   );
   shadowPlane.rotation.x = -Math.PI/2;
   shadowPlane.receiveShadow = true;
@@ -450,7 +452,7 @@ function buildFoilPlate(w,d,yTop){
   if(!state.foil) return null;
   var fc = FOIL_COLORS[state.foilColor];
   foilTex = makeFoilTexture(state.foilText);
-  var pw = Math.min(w*0.62, d*1.9), ph = pw/2;
+  var pw = Math.min(w*0.70, d*2.2), ph = pw/2;
   var mat = new THREE.MeshStandardMaterial({
     color:fc.col, metalness:fc.metal, roughness:fc.rough,
     alphaMap:foilTex, transparent:true, depthWrite:false
@@ -547,12 +549,12 @@ function buildWallet(){
     var k = 6;
     var px = Math.sign(ex)*Math.pow(Math.abs(ex),2/k)*sw/2;
     var py = Math.sign(ey)*Math.pow(Math.abs(ey),2/k)*sh/2;
-    pts.push(new THREE.Vector3(px, py, T/2+0.16));
+    pts.push(new THREE.Vector3(px, py, T/2+0.30));
   }
   var curve = new THREE.CatmullRomCurve3(pts, true);
   var stitch = new THREE.Mesh(
-    new THREE.TubeGeometry(curve, 220, 0.075, 6, true),
-    new THREE.MeshStandardMaterial({color:0xe6dcc6, roughness:0.68})
+    new THREE.TubeGeometry(curve, 240, 0.105, 7, true),
+    new THREE.MeshStandardMaterial({color:0xcbb98f, roughness:0.6, metalness:0.05})
   );
   stitch.castShadow = true;
   bodyGroup.add(stitch);
@@ -561,12 +563,12 @@ function buildWallet(){
   if(state.foil){
     var fc = FOIL_COLORS[state.foilColor];
     var tex = makeFoilTexture(state.foilText);
-    var pw = W*0.46, ph = pw/2;
+    var pw = W*0.40, ph = pw/2;
     var pl = new THREE.Mesh(new THREE.PlaneGeometry(pw,ph), new THREE.MeshStandardMaterial({
       color:fc.col, metalness:fc.metal, roughness:fc.rough,
       alphaMap:tex, transparent:true, depthWrite:false
     }));
-    pl.position.set(0,0,T/2+0.2);
+    pl.position.set(0,0,T/2+0.34);
     bodyGroup.add(pl);
   }
   fitCamera(Math.max(W,H)*1.05);
@@ -681,7 +683,7 @@ function updateSpec(){
   var names={hari:"貼り箱（フタ身式）",sleeve:"スリーブ箱",wallet:"長財布（革小物）",ring:"小物ケース"};
   var html = "<b>"+names[state.product]+"</b><br>";
   if(state.product==="wallet"){
-    html += "サイズ：190 × 98 × 20 mm<br>素材："+p.name;
+    html += "サイズ：190 × 98 × 20 mm<br>素材：本革（"+p.ln+"）／コバ・ステッチ仕上げ";
   }else if(state.product==="ring"){
     html += "サイズ：65 × 60 × 46 mm<br>紙："+p.name+"／中入れ：スポンジ白";
   }else{
@@ -707,6 +709,10 @@ Array.prototype.forEach.call($("segProduct").children, function(b){
     b.setAttribute("aria-pressed","true");
     state.product = b.dataset.p;
     state.open = false;
+    state.paper = DEFAULT_SWATCH[state.product];
+    Array.prototype.forEach.call(swWrap.children, function(x,i){
+      x.setAttribute("aria-pressed", i===state.paper ? "true":"false");
+    });
     build();
   });
 });
